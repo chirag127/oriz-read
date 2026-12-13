@@ -1,0 +1,31 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+
+const guides = [
+  { name: 'Banking', repo: 'oriz-read-guides-banking', about: 'Accounts, deposits, loans, cards and insurance.' },
+  { name: 'Careers', repo: 'oriz-read-guides-careers', about: 'Jobs, business, GST and creator income.' },
+  { name: 'Gov', repo: 'oriz-read-guides-gov', about: 'Consumer rights, documents and public services.' },
+  { name: 'Health', repo: 'oriz-read-guides-health', about: 'Health, family money and paperwork.' },
+  { name: 'Home', repo: 'oriz-read-guides-home', about: 'Food, home and style.' },
+  { name: 'Invest', repo: 'oriz-read-guides-invest', about: 'Investing, tax and crypto.' },
+  { name: 'Learn', repo: 'oriz-read-guides-learn', about: 'Study, science, culture and books.' },
+  { name: 'Tech', repo: 'oriz-read-guides-tech', about: 'Tech and AI guides.' },
+  { name: 'Travel', repo: 'oriz-read-guides-travel', about: 'Travel and leisure.' },
+];
+---
+
+<BaseLayout title="Read: guides">
+  <main class="mx-auto w-full max-w-4xl px-4 py-8">
+    <h1 class="text-3xl font-bold tracking-tight">Read</h1>
+    <p class="mt-2 text-lg text-muted-foreground">Guides for India, grouped by area. Each area is its own repo.</p>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+      {guides.map((g) => (
+        <li class="rounded-lg border p-4">
+          <h2 class="text-xl font-semibold">{g.name}</h2>
+          <p class="text-muted-foreground">{g.about}</p>
+          <a class="underline underline-offset-4" href={`https://github.com/chirag127/${g.repo}`}>{g.repo}</a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>

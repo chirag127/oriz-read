@@ -1,5 +1,6 @@
 # oriz-read
 
-The read category for ORIZ. It holds the guides and reading tools for the ORIZ site.
+The read category for ORIZ.
 
-Status: placeholder. Content moves in from the old guide repos in later steps.
+- site/ is the Astro hub that lists the guide areas.
+- subs/oriz-read-guides is the guides repo, which holds one repo per area.

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://oriz.in/oriz.schema.json",
+  "name": "Read",
+  "path": "/read/",
+  "category": "read",
+  "description": "The read category for ORIZ.",
+  "status": "live",
+  "icon": "folder",
+  "items": [
+    {
+      "name": ".gitkeep",
+      "path": "/read/.gitkeep/",
+      "status": "planned"
+    },
+    {
+      "name": "guides",
+      "path": "/read/guides/",
+      "status": "live"
+    }
+  ]
+}

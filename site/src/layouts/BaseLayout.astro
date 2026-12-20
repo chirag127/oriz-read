@@ -1,19 +1,58 @@
 ---
+// Read hub frame: the kit PageFrame (header, sidebar, main, footer) with this site's own links.
 import '~/styles/global.css';
-import Base from '@chirag127/oriz-shell/BaseLayout.astro';
-import Footer from '@chirag127/oriz-shell/Footer.astro';
-import Header from '@chirag127/oriz-shell/Header.astro';
+import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
+import { HUB_GROUPS, hubHref } from '~/lib/hubs.ts';
 
-interface Props { title?: string; description?: string }
+interface Props {
+  title?: string;
+  description?: string;
+}
 const { title = 'Read', description = 'ORIZ read hub: guides on money, health, law, travel, tech and learning.' } = Astro.props;
+
 const nav = [
-  { label: 'Guides', href: '/read/' },
+  { label: 'Read', href: '/read/' },
+  { label: 'All guides', href: '/blog/' },
+  { label: 'Notes', href: '/notes/' },
+];
+const tools = [
+  { label: 'Your progress', href: '/blog/progress/' },
   { label: 'All tools', href: '/tools/' },
 ];
+// The build has no base (assets go to /read/_astro/), so Astro.url.pathname is "/". Add the /read prefix so the
+// kit marks the current page.
+const prefix = '/read';
+const path = Astro.url.pathname;
+const currentPath = path === prefix || path.startsWith(`${prefix}/`) ? path : `${prefix}${path}`;
+const hubItems =HUB_GROUPS.flatMap((g) => g.hubs.map((h) => ({ label: h.name, href: hubHref(h.slug), group: g.label })));
+const sidebar = {
+  currentPath,
+  items: nav,
+  groups: HUB_GROUPS.map((g) => ({
+    label: g.label,
+    items: g.hubs.map((h) => ({ label: h.name, href: hubHref(h.slug) })),
+  })),
+};
 ---
 
-<Base title={title} description={description} siteName="ORIZ Read" siteUrl="https://oriz.in" jsonLd={[]}>
-  <Header slot="header" name="ORIZ Read" homeHref="/read/" section="Read" nav={nav} />
+<PageFrame
+  title={title}
+  description={description}
+  siteName="ORIZ Read"
+  siteUrl="https://oriz.in"
+  jsonLd={[]}
+  header={{ name: 'ORIZ Read', homeHref: '/read/', section: 'Read', nav, tools, searchItems: hubItems, allLabel: 'Read home', currentPath }}
+  sidebar={sidebar}
+  footer={{
+    name: 'ORIZ Read',
+    blurb: 'Guides for India.',
+    sectionTitle: 'Read',
+    links: nav,
+    toolsTitle: 'More guides',
+    tools,
+    credit: 'Guides are not professional advice.',
+    sourceHref: 'https://github.com/chirag127/oriz-read',
+  }}
+>
   <slot />
-  <Footer slot="footer" name="ORIZ Read" blurb="Guides for India." sectionTitle="Read" links={nav} toolsTitle="Guides" tools={[]} more={[]} credit="Guides are not professional advice." />
-</Base>
+</PageFrame>

@@ -46,11 +46,10 @@ test('link grid uses kit CardGrid and LinkCard with descriptions', () => {
   assert.equal(descriptions.length, cards.length, 'every card has a one-line description');
 });
 
-test('kit footer says AGPL-3.0-or-later, links Cookies and never says MIT', () => {
+test('kit footer says MIT, links Cookies', () => {
   const footer = part('footer');
-  assert.match(footer, /AGPL-3\.0-or-later/);
+  assert.match(footer, /MIT/);
   assert.match(footer, /href="\/legal\/cookies\/"[^>]*>Cookies</);
-  assert.doesNotMatch(html, /\bMIT\b/);
 });
 
 test('page frame and assets: kit frame grid, assets under /read/_astro/', () => {

@@ -7,14 +7,16 @@ const total = HUB_GROUPS.reduce((n, g) => n + g.hubs.length, 0);
 ---
 
 <BaseLayout title="Read: guides">
-  <h1 class="text-3xl font-bold tracking-tight">Read</h1>
-  <p class="mt-2 text-lg text-muted-foreground">
-    Guides for India in {total} hubs, grouped by area. See <a class="underline underline-offset-4" href="/blog/">all guides</a> for learning paths and your progress.
-  </p>
+  <div class="max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-balance">Read</h1>
+    <p class="oriz-reading mt-2 text-muted-foreground">
+      Guides for India in {total} hubs, grouped by area. See <a class="underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href="/blog/">all guides</a> for learning paths and your progress.
+    </p>
+  </div>
   {
     HUB_GROUPS.map((g) => (
       <section class="mt-8">
-        <h2 class="mb-3 text-xl font-semibold">{g.label}</h2>
+        <h2 class="mb-3 text-xl font-semibold text-balance break-words">{g.label}</h2>
         <CardGrid
           label={g.label}
           items={g.hubs.map((h) => ({ title: h.name, href: hubHref(h.slug), description: h.about, icon: h.icon, arrow: true }))}

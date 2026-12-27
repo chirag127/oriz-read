@@ -4,24 +4,123 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 import { HUB_GROUPS, hubHref } from '~/lib/hubs.ts';
 
 const total = HUB_GROUPS.reduce((n, g) => n + g.hubs.length, 0);
+const groups = HUB_GROUPS.map((group) => ({ ...group, id: group.label.toLowerCase().replaceAll(' ', '-') }));
+const catalog = groups.flatMap((group) => group.hubs.map((hub) => ({
+  href: hubHref(hub.slug),
+  group: group.id,
+  search: `${hub.name} ${hub.about} ${group.label}`.toLowerCase(),
+})));
 ---
 
-<BaseLayout title="Read: guides">
-  <div class="max-w-3xl">
-    <h1 class="text-3xl font-bold tracking-tight text-balance">Read</h1>
-    <p class="oriz-reading mt-2 text-muted-foreground">
-      Guides for India in {total} hubs, grouped by area. See <a class="underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href="/blog/">all guides</a> for learning paths and your progress.
-    </p>
+<BaseLayout title="Read: guides" description="Find an ORIZ guide hub by topic, explore learning paths, and keep track of the guides you mark read.">
+  <div class="discovery space-y-8" data-discovery data-catalog={JSON.stringify(catalog)} data-density="comfortable">
+    <section class="space-y-5" aria-labelledby="read-title">
+      <div class="max-w-3xl space-y-3">
+        <p class="text-sm font-medium text-muted-foreground">Guides for India</p>
+        <h1 id="read-title" class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Find your next useful read</h1>
+        <p class="oriz-reading text-lg text-muted-foreground">Explore {total} hubs across {groups.length} topic groups. Start with a subject, follow a learning path, or pick up where you left off.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href="/blog/">Browse learning paths</a>
+        <a class="inline-flex min-h-11 items-center rounded-md border px-4 py-2 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href="/blog/progress/">Your guide progress</a>
+      </div>
+      <nav aria-label="Jump to a topic group" class="flex flex-wrap gap-2">
+        {groups.map((group) => <a data-topic-link={group.id} class="rounded-md border px-3 py-2 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href={`#${group.id}`}>{group.label} <span class="tabular-nums text-muted-foreground">({group.hubs.length})</span></a>)}
+      </nav>
+    </section>
+
+    <form id="hub-filters" hidden role="search" aria-label="Find a guide hub" class="rounded-xl border bg-card p-4">
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="min-w-0 flex-1 space-y-2" for="hub-search"><span class="block text-sm font-medium">Search topics</span><input id="hub-search" name="q" type="search" autocomplete="off" placeholder="Try UPI, health, or travel…" aria-controls="hub-results" class="min-h-11 w-full rounded-md border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" /></label>
+        <label class="space-y-2" for="hub-group"><span class="block text-sm font-medium">Topic group</span><select id="hub-group" name="group" aria-controls="hub-results" class="min-h-11 max-w-full rounded-md border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"><option value="">All groups</option>{groups.map((group) => <option value={group.id}>{group.label}</option>)}</select></label>
+        <label class="space-y-2" for="hub-density"><span class="block text-sm font-medium">Spacing</span><select id="hub-density" name="density" class="min-h-11 rounded-md border bg-background px-3 py-2 text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+        <button type="button" id="hub-clear" class="min-h-11 rounded-md border px-3 py-2 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2">Clear filters</button>
+      </div>
+      <p id="hub-result-status" role="status" aria-live="polite" aria-atomic="true" class="mt-3 text-sm text-muted-foreground"></p>
+    </form>
+
+    <div id="hub-results" class="space-y-8">
+      {groups.map((group) => (
+        <section class="hub-section scroll-mt-6" id={group.id} data-hub-group={group.id} aria-labelledby={`${group.id}-title`}>
+          <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id={`${group.id}-title`} class="text-xl font-semibold text-balance break-words">{group.label}</h2>
+            <p class="text-sm tabular-nums text-muted-foreground" data-group-count>{group.hubs.length} hubs</p>
+          </div>
+          <CardGrid label={group.label} items={group.hubs.map((hub) => ({ title: hub.name, href: hubHref(hub.slug), description: hub.about, icon: hub.icon, arrow: true }))} />
+        </section>
+      ))}
+      <p id="hub-empty" hidden class="rounded-xl border border-dashed p-6 text-muted-foreground">No hubs match those filters. Try a broader topic or clear the filters.</p>
+    </div>
   </div>
-  {
-    HUB_GROUPS.map((g) => (
-      <section class="mt-8">
-        <h2 class="mb-3 text-xl font-semibold text-balance break-words">{g.label}</h2>
-        <CardGrid
-          label={g.label}
-          items={g.hubs.map((h) => ({ title: h.name, href: hubHref(h.slug), description: h.about, icon: h.icon, arrow: true }))}
-        />
-      </section>
-    ))
-  }
 </BaseLayout>
+
+<style>
+  .discovery[data-density='compact'] .hub-section { margin-block-start: 1.25rem; }
+  .discovery[data-density='compact'] .hub-section :global(ul) { gap: 0.5rem; }
+  .discovery[data-density='compact'] .hub-section :global(a) { padding: 0.75rem; }
+  .discovery :global([hidden]) { display: none !important; }
+  .discovery :global(a), .discovery button, .discovery select { touch-action: manipulation; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-discovery]');
+  if (root) {
+    const catalog: { href: string; group: string; search: string }[] = JSON.parse(root.dataset.catalog ?? '[]');
+    const form = document.getElementById('hub-filters') as HTMLFormElement;
+    const search = document.getElementById('hub-search') as HTMLInputElement;
+    const group = document.getElementById('hub-group') as HTMLSelectElement;
+    const density = document.getElementById('hub-density') as HTMLSelectElement;
+    const status = document.getElementById('hub-result-status') as HTMLElement;
+    const sections = [...root.querySelectorAll<HTMLElement>('[data-hub-group]')];
+    const entries = catalog.map((hub) => ({ ...hub, item: root.querySelector<HTMLAnchorElement>(`.hub-section a[href="${hub.href}"]`)?.closest('li') }));
+    const render = () => {
+      const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let count = 0;
+      for (const entry of entries) {
+        const visible = (!group.value || entry.group === group.value) && terms.every((term) => entry.search.includes(term));
+        if (entry.item) entry.item.hidden = !visible;
+        if (visible) count += 1;
+      }
+      for (const section of sections) {
+        const shown = section.querySelectorAll('li:not([hidden])').length;
+        section.hidden = shown === 0;
+        root.querySelector<HTMLAnchorElement>(`[data-topic-link="${section.dataset.hubGroup}"]`)!.hidden = section.hidden;
+        const label = section.querySelector<HTMLElement>('[data-group-count]');
+        if (label) label.textContent = `${shown} ${shown === 1 ? 'hub' : 'hubs'}`;
+      }
+      root.dataset.density = density.value;
+      status.textContent = `${count} of ${catalog.length} hubs shown.`;
+      (document.getElementById('hub-empty') as HTMLElement).hidden = count !== 0;
+    };
+    const restore = () => {
+      const params = new URL(window.location.href).searchParams;
+      search.value = params.get('q') ?? '';
+      group.value = params.get('group') ?? '';
+      density.value = params.get('density') === 'compact' ? 'compact' : 'comfortable';
+      render();
+    };
+    const update = () => {
+      const url = new URL(window.location.href);
+      for (const [key, value] of [['q', search.value.trim()], ['group', group.value], ['density', density.value === 'compact' ? 'compact' : '']]) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      window.history.replaceState(null, '', url);
+      render();
+    };
+    form.addEventListener('submit', (event) => { event.preventDefault(); update(); });
+    search.addEventListener('input', update);
+    group.addEventListener('change', update);
+    density.addEventListener('change', update);
+    document.getElementById('hub-clear')?.addEventListener('click', () => {
+      search.value = '';
+      group.value = '';
+      update();
+      search.focus();
+    });
+    window.addEventListener('popstate', restore);
+    restore();
+    form.hidden = false;
+  }
+</script>
+

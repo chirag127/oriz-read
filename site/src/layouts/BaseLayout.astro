@@ -13,10 +13,10 @@ const { title = 'Read', description = 'ORIZ read hub: guides on money, health, l
 const nav = [
   { label: 'Read', href: '/read/' },
   { label: 'All guides', href: '/blog/' },
+  { label: 'Your progress', href: '/blog/progress/' },
   { label: 'Notes', href: '/notes/' },
 ];
 const tools = [
-  { label: 'Your progress', href: '/blog/progress/' },
   { label: 'All tools', href: '/tools/' },
 ];
 // The build has no base (assets go to /read/_astro/), so Astro.url.pathname is "/". Add the /read prefix so the
@@ -24,7 +24,7 @@ const tools = [
 const prefix = '/read';
 const path = Astro.url.pathname;
 const currentPath = path === prefix || path.startsWith(`${prefix}/`) ? path : `${prefix}${path}`;
-const hubItems =HUB_GROUPS.flatMap((g) => g.hubs.map((h) => ({ label: h.name, href: hubHref(h.slug), group: g.label })));
+const hubItems = HUB_GROUPS.flatMap((g) => g.hubs.map((h) => ({ label: h.name, href: hubHref(h.slug), group: g.label })));
 const sidebar = {
   currentPath,
   items: nav,

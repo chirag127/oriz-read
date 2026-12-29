@@ -1,7 +1,7 @@
 ---
 // Read hub frame: the kit PageFrame (header, sidebar, main, footer) with this site's own links.
 import '~/styles/global.css';
-import PageFrame from '@chirag127/oriz-shell/PageFrame.astro';
+import PageFrame from '@chirag127/oriz-astro/PageFrame.astro';
 import { HUB_GROUPS, hubHref } from '~/lib/hubs.ts';
 
 interface Props {
@@ -41,9 +41,17 @@ const sidebar = {
   siteName="ORIZ Read"
   siteUrl="https://oriz.in"
   jsonLd={[]}
-  header={{ name: 'ORIZ Read', homeHref: '/read/', section: 'Read', nav, tools, searchItems: hubItems, allLabel: 'Read home', currentPath }}
+  header={{ name: 'ORIZ Read', homeHref: '/read/', nav, tools, searchItems: hubItems, allLabel: 'Read home', currentPath }}
   sidebar={sidebar}
   footer={{
+    home: { label: 'Oriz home', href: '/' },
+    copyright: `© ${new Date().getFullYear()} Oriz by Chirag Singhal. Open source under `,
+    legal: [
+        { label: 'Privacy policy', href: '/legal/privacy/' },
+        { label: 'Terms of use', href: '/legal/terms/' },
+        { label: 'Cookies', href: '/legal/cookies/' },
+      ],
+      license: 'MIT',
     name: 'ORIZ Read',
     blurb: 'Guides for India.',
     sectionTitle: 'Read',

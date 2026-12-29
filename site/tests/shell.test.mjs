@@ -34,9 +34,10 @@ test('phone menu home label does not repeat the Home hub label', () => {
 });
 
 test('page uses the kit sidebar with grouped hub links', () => {
-  assert.match(html, /<nav aria-label="Sidebar" class="hidden w-56 shrink-0 border-r p-3 md:block"/);
-  assert.match(html, /data-oriz-sidebar-heading/);
-  for (const hub of HUBS) assert.match(html, new RegExp(`href="/blog/${hub}/"`), `links /blog/${hub}/`);
+  const sidebar = html.match(/<nav\b[^>]*aria-label="Sidebar"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? '';
+  assert.ok(sidebar, 'grouped sidebar is present');
+  assert.match(sidebar, /data-oriz-sidebar-heading/);
+  for (const hub of HUBS) assert.match(sidebar, new RegExp(`href="/blog/${hub}/"`), `sidebar links /blog/${hub}/`);
 });
 
 test('link grid uses kit CardGrid and LinkCard with descriptions', () => {
@@ -48,7 +49,9 @@ test('link grid uses kit CardGrid and LinkCard with descriptions', () => {
 
 test('kit footer says MIT, links Cookies', () => {
   const footer = part('footer');
-  assert.match(footer, /MIT/);
+  assert.match(footer, /href="\/"[^>]*>Oriz home<\/a>/);
+  assert.match(footer, /© \d{4} Oriz by Chirag Singhal\. Open source under/);
+  assert.match(footer, /href="https:\/\/github\.com\/chirag127\/oriz-read"[^>]*>MIT<\/a>/);
   assert.match(footer, /href="\/legal\/cookies\/"[^>]*>Cookies</);
 });
 

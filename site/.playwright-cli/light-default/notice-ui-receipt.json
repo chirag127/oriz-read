@@ -1,0 +1,11 @@
+{
+  "name": "read",
+  "canonical": "https://oriz.in/read/",
+  "light": true,
+  "startupWrites": [],
+  "href": "/read/THIRD_PARTY_NOTICES.txt",
+  "status": 200,
+  "noticeSha256": "2b7fca7642d6184fadd12c556d6f83f31a3edc1e5509f60b061716e1cb1be581",
+  "matchesFile": true,
+  "pass": true
+}

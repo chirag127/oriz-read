@@ -2,7 +2,7 @@
 // Read hub frame: the kit PageFrame (header, sidebar, main, footer) with this site's own links.
 import '~/styles/global.css';
 import PageFrame from '@chirag127/oriz-astro/PageFrame.astro';
-import { HUB_GROUPS, hubHref } from '~/lib/hubs.ts';
+import { HUB_GROUPS, hubHref, publishedCategories } from '~/lib/hubs.ts';
 
 interface Props {
   title?: string;
@@ -25,23 +25,28 @@ const prefix = '/read';
 const path = Astro.url.pathname;
 const currentPath = path === prefix || path.startsWith(`${prefix}/`) ? path : `${prefix}${path}`;
 const hubItems = HUB_GROUPS.flatMap((g) => g.hubs.map((h) => ({ label: h.name, href: hubHref(h.slug), group: g.label })));
+const categories = publishedCategories();
+// Distinct text-content categories shown alongside the guide hubs in header, sidebar and footer.
+const categoryLinks = categories.map((c) => ({ label: c.label, href: c.href }));
 const sidebar = {
   currentPath,
   items: nav,
-  groups: HUB_GROUPS.map((g) => ({
-    label: g.label,
-    items: g.hubs.map((h) => ({ label: h.name, href: hubHref(h.slug) })),
-  })),
+  groups: [
+    ...HUB_GROUPS.map((g) => ({
+      label: g.label,
+      items: g.hubs.map((h) => ({ label: h.name, href: hubHref(h.slug) })),
+    })),
+    ...(categories.length > 0 ? [{ label: 'Categories', items: categoryLinks }] : []),
+  ],
 };
 ---
-
 <PageFrame
   title={title}
   description={description}
   siteName="ORIZ Read"
   siteUrl="https://oriz.in"
   jsonLd={[]}
-  header={{ name: 'ORIZ Read', homeHref: '/read/', nav, tools, searchItems: hubItems, allLabel: 'Read home', currentPath }}
+  header={{ name: 'ORIZ Read', homeHref: '/read/', nav: [...categoryLinks, ...nav], tools, searchItems: hubItems, allLabel: 'Read home', currentPath }}
   sidebar={sidebar}
   footer={{
     home: { label: 'Oriz home', href: '/' },
@@ -56,7 +61,7 @@ const sidebar = {
     name: 'ORIZ Read',
     blurb: 'Guides for India.',
     sectionTitle: 'Read',
-    links: nav,
+    links: [...categoryLinks, ...nav],
     toolsTitle: 'More guides',
     tools,
     credit: 'Guides are not professional advice.',

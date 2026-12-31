@@ -1,7 +1,7 @@
 ---
 import CardGrid from '@chirag127/oriz-astro/CardGrid.astro';
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import { HUB_GROUPS, hubHref } from '~/lib/hubs.ts';
+import { HUB_GROUPS, hubHref, publishedCategories } from '~/lib/hubs.ts';
 
 const total = HUB_GROUPS.reduce((n, g) => n + g.hubs.length, 0);
 const groups = HUB_GROUPS.map((group) => ({ ...group, id: group.label.toLowerCase().replaceAll(' ', '-') }));
@@ -10,8 +10,8 @@ const catalog = groups.flatMap((group) => group.hubs.map((hub) => ({
   group: group.id,
   search: `${hub.name} ${hub.about} ${group.label}`.toLowerCase(),
 })));
+const categories = publishedCategories();
 ---
-
 <BaseLayout title="Read: guides" description="Find an ORIZ guide hub by topic, explore learning paths, and keep track of the guides you mark read.">
   <div class="discovery space-y-8" data-discovery data-catalog={JSON.stringify(catalog)} data-density="comfortable">
     <section class="space-y-5" aria-labelledby="read-title">
@@ -27,6 +27,11 @@ const catalog = groups.flatMap((group) => group.hubs.map((hub) => ({
       <nav aria-label="Jump to a topic group" class="flex flex-wrap gap-2">
         {groups.map((group) => <a data-topic-link={group.id} class="rounded-md border px-3 py-2 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href={`#${group.id}`}>{group.label} <span class="tabular-nums text-muted-foreground">({group.hubs.length})</span></a>)}
       </nav>
+    </section>
+
+    <section class="space-y-5" aria-labelledby="categories-title">
+      <h2 id="categories-title" class="text-xl font-semibold text-balance break-words">What to read</h2>
+      <CardGrid label="Text-content categories" items={categories.map((category) => ({ title: category.label, href: category.href, description: category.about, icon: category.icon, arrow: true }))} />
     </section>
 
     <form id="hub-filters" hidden role="search" aria-label="Find a guide hub" class="rounded-xl border bg-card p-4">
@@ -123,4 +128,3 @@ const catalog = groups.flatMap((group) => group.hubs.map((hub) => ({
     form.hidden = false;
   }
 </script>
-

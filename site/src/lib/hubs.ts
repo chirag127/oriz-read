@@ -1,14 +1,20 @@
 // The guide hubs this page lists. Each hub is its own site under /blog/<slug>/ (subs/oriz-read-guides).
 // Descriptions are short versions of each hub's own meta description (checked 2026-12-21).
 import {
+  BookIcon,
   BotIcon,
   BriefcaseIcon,
+  Building2Icon,
+  FileIcon,
+  FileText,
   Gamepad2Icon,
+  GitBranchIcon,
   GraduationCapIcon,
   HeartPulseIcon,
   HouseIcon,
   LandmarkIcon,
   LaptopIcon,
+  NewspaperIcon,
   PlaneIcon,
   ReceiptIcon,
   ScaleIcon,
@@ -79,3 +85,93 @@ export const HUB_GROUPS: HubGroup[] = [
 ];
 
 export const hubHref = (slug: string): string => `/blog/${slug}/`;
+
+/**
+ * Text-content categories published on /read/, distinct from the guide hubs which live under /blog/.
+ *
+ * Each category only appears on the landing page and in the header/sidebar/footer when it has actual
+ * published content and a real destination. Categories with no content (empty `items`) are excluded.
+ * Guides stays under /blog/ so existing URLs keep working.
+ */
+export interface Category {
+  key: string;
+  label: string;
+  href: string;
+  about: string;
+  icon: ComponentType<{ className?: string }>;
+  items: { label: string; href: string }[];
+}
+
+export const CATEGORIES: Category[] = [
+  {
+    key: 'guides',
+    label: 'Guides',
+    href: '/blog/',
+    about: 'Step-by-step guide hubs grouped by topic — money, work, health, law, travel, tech and more.',
+    icon: BookIcon,
+    items: HUB_GROUPS.flatMap((g) => g.hubs.map((h) => ({ label: h.name, href: hubHref(h.slug) }))),
+  },
+  {
+    key: 'blogs',
+    label: 'Blogs',
+    href: '/blog/progress/',
+    about: 'Published posts across the guide areas and the Oriz home page.',
+    icon: NewspaperIcon,
+    items: [],
+  },
+  {
+    key: 'references',
+    label: 'References',
+    href: '/tools/',
+    about: 'Quick-reference facts, tables and lookups for everyday use.',
+    icon: FileIcon,
+    items: [],
+  },
+  {
+    key: 'tutorials',
+    label: 'Tutorials',
+    href: '/notes/',
+    about: 'Hands-on walkthroughs that build something end to end.',
+    icon: FileText,
+    items: [],
+  },
+  {
+    key: 'essays-notes',
+    label: 'Essays & notes',
+    href: '/notes/',
+    about: 'Longer-form writing and collected notes on money, health and work.',
+    icon: BookIcon,
+    items: [],
+  },
+  {
+    key: 'case-studies',
+    label: 'Case studies',
+    href: '/tools/',
+    about: 'Real examples of money, health and work decisions worked through.',
+    icon: Building2Icon,
+    items: [],
+  },
+  {
+    key: 'reviews-comparisons',
+    label: 'Reviews & comparisons',
+    href: '/tools/',
+    about: 'Side-by-side comparisons of cards, loans, phones, plans and services.',
+    icon: GitBranchIcon,
+    items: [],
+  },
+  {
+    key: 'series',
+    label: 'Series',
+    href: '/blog/progress/',
+    about: 'Multi-part guides released across the guide areas.',
+    icon: FileText,
+    items: [],
+  },
+];
+
+/**
+ * Categories with real published content and a real destination. Guides and Blogs are separate categories
+ * when both exist; no category appears without content. Called by the landing page, header, sidebar
+ * and footer so the same set is represented consistently.
+ */
+export const publishedCategories = (): Category[] => CATEGORIES.filter((c) => c.items.length > 0);

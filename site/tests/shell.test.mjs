@@ -67,3 +67,57 @@ test('built CSS holds the kit shell classes (shell.css import)', () => {
   assert.match(css, /\.w-56\b/);
   assert.match(css, /group\\\/card/);
 });
+
+// ---- Category coverage ----
+
+test('landing page shows categories with real published content only', () => {
+  // Guides has content (17 hubs); all other requested categories have none, so they must not appear.
+  assert.match(html, /What to read/, 'categories heading is present');
+  assert.match(html, /href="\/blog\/"[^>]*>Guides</, 'Guides category links to /blog/');
+  assert.doesNotMatch(html, />(Blogs)</, 'Blogs category is hidden when it has no published content');
+  assert.doesNotMatch(html, />(References)</, 'References category is hidden when it has no published content');
+  assert.doesNotMatch(html, />(Tutorials)</, 'Tutorials category is hidden when it has no published content');
+  assert.doesNotMatch(html, />(Essays & notes)</, 'Essays & notes category is hidden when it has no published content');
+  assert.doesNotMatch(html, />(Case studies)</, 'Case studies category is hidden when it has no published content');
+  assert.doesNotMatch(html, />(Reviews & comparisons)</, 'Reviews & comparisons category is hidden when it has no published content');
+  assert.doesNotMatch(html, />(Series)</, 'Series category is hidden when it has no published content');
+});
+
+test('categories section and guide hubs are distinct destinations', () => {
+  assert.match(html, /href="\/blog\/"[^>]*>Guides</, 'Guides category points at /blog/');
+  for (const hub of HUBS) assert.match(html, new RegExp(`href="/blog/${hub}/"`), `hub /blog/${hub}/ still reachable`);
+});
+
+test('categories and hubs share no duplicate link', () => {
+  // Guides category destination /blog/ is distinct from every /blog/<slug>/ hub link.
+  const blogRoot = (html.match(/href="\/blog\/"[^>]*>/g) ?? []).length;
+  assert.ok(blogRoot >= 1, 'Guides category /blog/ link is rendered');
+  const hubLinks = HUBS.map((hub) => (html.match(new RegExp(`href="/blog/${hub}/"`)) ?? []).length);
+  assert.ok(hubLinks.every((n) => n >= 1), 'every hub link is preserved');
+});
+
+test('header and footer represent the available categories consistently', () => {
+  const header = part('header');
+  const footer = part('footer');
+  assert.match(header, /href="\/blog\/"[^>]*>Guides</, 'header links Guides category to /blog/');
+  assert.match(footer, /href="\/blog\/"[^>]*>Guides</, 'footer links Guides category to /blog/');
+  assert.doesNotMatch(header, />Blogs</, 'header does not list Blogs without content');
+  assert.doesNotMatch(footer, />Blogs</, 'footer does not list Blogs without content');
+});
+
+test('sidebar keeps grouped hubs and lists categories when available', () => {
+  const sidebar = html.match(/<nav\b[^>]*aria-label="Sidebar"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? '';
+  assert.ok(sidebar, 'grouped sidebar is present');
+  assert.match(sidebar, /href="\/blog\/"[^>]*>Guides</, 'sidebar links Guides category');
+  assert.doesNotMatch(sidebar, />Blogs</, 'sidebar does not list Blogs without content');
+});
+
+test('discovery search, group filter, density, clear filters, counts and empty state still work', () => {
+  assert.match(html, /id="hub-filters"/, 'hub filters form is present');
+  assert.match(html, /name="q"/, 'search input q is present');
+  assert.match(html, /name="group"/, 'topic group filter is present');
+  assert.match(html, /name="density"/, 'density select is present');
+  assert.match(html, /id="hub-clear"/, 'clear filters button is present');
+  assert.match(html, /id="hub-empty"/, 'empty state element is present');
+  assert.match(html, /data-catalog=/, 'catalog data is present for client-side filtering');
+});

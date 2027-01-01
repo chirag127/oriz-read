@@ -40,6 +40,43 @@ test('page uses the kit sidebar with grouped hub links', () => {
   for (const hub of HUBS) assert.match(sidebar, new RegExp(`href="/blog/${hub}/"`), `sidebar links /blog/${hub}/`);
 });
 
+test('published reading formats link to their collections', () => {
+  const formats = html.match(/<section\b[^>]*aria-labelledby="formats-title"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(formats, 'reading formats section is present');
+
+  const cards = [...formats.matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map((match) => match[0]);
+  for (const [label, href, action] of [
+    ['Guides', '/guides/', 'Browse guides'],
+    ['Blogs', '/blog/', 'Browse blogs'],
+    ['Series', '/guides/invest/p2p/', 'Explore the P2P series'],
+  ]) {
+    const matches = cards.filter((item) => item.includes(`>${label}</h3>`));
+    assert.equal(matches.length, 1, `${label} has one visible card`);
+    const [card] = matches;
+    assert.match(card, /<p\b[^>]*>\s*[^<\s][\s\S]*?<\/p>/, `${label} has a description`);
+    const links = [...card.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+    assert.ok(links.some((link) => link[1] === href && link[2].trim() === action), `${label} has a descriptive link to ${href}`);
+  }
+});
+
+test('formats without published collections are described without dead links', () => {
+  const formats = html.match(/<section\b[^>]*aria-labelledby="formats-title"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+  const details = formats.match(/<details\b[^>]*>[\s\S]*?<\/details>/)?.[0] ?? '';
+  assert.ok(details, 'other reading formats are available in a disclosure');
+  assert.match(details, /<summary\b[^>]*>Other reading formats<\/summary>/);
+  assert.doesNotMatch(details, /<(?:a|button)\b/, 'unpublished formats are not presented as destinations');
+  for (const label of ['Reference', 'Tutorials', 'Case studies', 'Reviews/Comparisons']) {
+    const terms = [...details.matchAll(/<dt\b[^>]*>([^<]+)<\/dt>\s*<dd\b[^>]*>([^<]+)<\/dd>/g)];
+    assert.equal(terms.filter((term) => term[1].trim() === label && term[2].trim()).length, 1, `${label} has one explanation`);
+  }
+});
+
+test('guide browsing and progress link to guide destinations', () => {
+  assert.match(html, /href="\/guides\/areas\/"[^>]*>Browse guide areas<\/a>/);
+  assert.match(html, /href="\/guides\/progress\/"[^>]*>Your guide progress<\/a>/);
+  assert.match(html, /ten-part guide series/);
+});
+
 test('link grid uses kit CardGrid and LinkCard with descriptions', () => {
   const cards = html.match(/class="group\/card /g) ?? [];
   assert.ok(cards.length >= HUBS.length, `at least ${HUBS.length} kit cards, got ${cards.length}`);

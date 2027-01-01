@@ -2,6 +2,7 @@
 import CardGrid from '@chirag127/oriz-astro/CardGrid.astro';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import { HUB_GROUPS, hubHref } from '~/lib/hubs.ts';
+import { PUBLISHED_READING_CATEGORIES, UNAVAILABLE_READING_CATEGORIES } from '~/lib/reading.ts';
 
 const total = HUB_GROUPS.reduce((n, g) => n + g.hubs.length, 0);
 const groups = HUB_GROUPS.map((group) => ({ ...group, id: group.label.toLowerCase().replaceAll(' ', '-') }));
@@ -12,20 +13,50 @@ const catalog = groups.flatMap((group) => group.hubs.map((hub) => ({
 })));
 ---
 
-<BaseLayout title="Read: guides" description="Find an ORIZ guide hub by topic, explore learning paths, and keep track of the guides you mark read.">
+<BaseLayout title="Read: guides, blogs and notes" description="Explore ORIZ guides, blogs, essays and notes, and find a guide hub by topic.">
   <div class="discovery space-y-8" data-discovery data-catalog={JSON.stringify(catalog)} data-density="comfortable">
-    <section class="space-y-5" aria-labelledby="read-title">
-      <div class="max-w-3xl space-y-3">
-        <p class="text-sm font-medium text-muted-foreground">Guides for India</p>
-        <h1 id="read-title" class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Find your next useful read</h1>
-        <p class="oriz-reading text-lg text-muted-foreground">Explore {total} hubs across {groups.length} topic groups. Start with a subject, follow a learning path, or pick up where you left off.</p>
+    <header class="max-w-3xl space-y-3">
+      <p class="text-sm font-medium text-primary">ORIZ Read</p>
+      <h1 id="read-title" class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Find your next useful read</h1>
+      <p class="oriz-reading text-lg text-muted-foreground">Browse practical guides, blogs, personal essays and notes.</p>
+    </header>
+
+    <section aria-labelledby="formats-title" class="space-y-4">
+      <div>
+        <h2 id="formats-title" class="text-xl font-semibold">Reading formats</h2>
+        <p class="mt-1 text-muted-foreground">Explore the collections available now.</p>
+      </div>
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {PUBLISHED_READING_CATEGORIES.map((category) => (
+          <li class="rounded-xl border bg-card p-4">
+            <h3 class="font-semibold">{category.label}</h3>
+            <p class="mt-1 text-sm text-muted-foreground">{category.description}</p>
+            <a class="mt-3 inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href={category.href}>{category.action}</a>
+          </li>
+        ))}
+      </ul>
+      <details class="rounded-xl border p-4">
+        <summary class="min-h-11 cursor-pointer font-medium focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2">Other reading formats</summary>
+        <p class="text-sm text-muted-foreground">These formats do not currently have separate published collections.</p>
+        <dl class="mt-3 grid gap-3 sm:grid-cols-2">
+          {UNAVAILABLE_READING_CATEGORIES.map((category) => (
+            <div><dt class="font-medium">{category.label}</dt><dd class="text-sm text-muted-foreground">{category.description}</dd></div>
+          ))}
+        </dl>
+      </details>
+    </section>
+
+    <section class="space-y-5" aria-labelledby="guide-hubs-title">
+      <div class="max-w-3xl space-y-2">
+        <h2 id="guide-hubs-title" class="text-2xl font-semibold">Guide hubs</h2>
+        <p class="oriz-reading text-muted-foreground">Explore {total} hubs across {groups.length} topic groups. Start with a subject, browse guide areas, or pick up where you left off.</p>
       </div>
       <div class="flex flex-wrap gap-3">
-        <a class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href="/blog/">Browse learning paths</a>
-        <a class="inline-flex min-h-11 items-center rounded-md border px-4 py-2 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href="/blog/progress/">Your guide progress</a>
+        <a class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href="/guides/areas/">Browse guide areas</a>
+        <a class="inline-flex min-h-11 items-center rounded-md border px-4 py-2 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href="/guides/progress/">Your guide progress</a>
       </div>
       <nav aria-label="Jump to a topic group" class="flex flex-wrap gap-2">
-        {groups.map((group) => <a data-topic-link={group.id} class="rounded-md border px-3 py-2 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href={`#${group.id}`}>{group.label} <span class="tabular-nums text-muted-foreground">({group.hubs.length})</span></a>)}
+        {groups.map((group) => <a data-topic-link={group.id} class="inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2" href={`#${group.id}`}>{group.label} <span class="ml-1 tabular-nums text-muted-foreground">({group.hubs.length})</span></a>)}
       </nav>
     </section>
 
@@ -43,7 +74,7 @@ const catalog = groups.flatMap((group) => group.hubs.map((hub) => ({
       {groups.map((group) => (
         <section class="hub-section scroll-mt-6" id={group.id} data-hub-group={group.id} aria-labelledby={`${group.id}-title`}>
           <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id={`${group.id}-title`} class="text-xl font-semibold text-balance break-words">{group.label}</h2>
+            <h3 id={`${group.id}-title`} class="text-xl font-semibold text-balance break-words">{group.label}</h3>
             <p class="text-sm tabular-nums text-muted-foreground" data-group-count>{group.hubs.length} hubs</p>
           </div>
           <CardGrid label={group.label} items={group.hubs.map((hub) => ({ title: hub.name, href: hubHref(hub.slug), description: hub.about, icon: hub.icon, arrow: true }))} />
